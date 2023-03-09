@@ -8,6 +8,7 @@
 
 // KM.Common
 #include <KM/BitMask.h>
+#include <KM/StringView.h>
 
 // C++
 #include <functional>
@@ -25,6 +26,9 @@ class CvrTypeId;
 class TypeId
 {
   friend class CvrTypeId;
+
+  template<typename T>
+  struct Info;
 
 public:
   //! @brief Construct an invalid type identifier.
@@ -53,6 +57,10 @@ public:
   template<typename T>
   bool Is() const noexcept;
 
+  //! @brief Get a string with the name of the type that this identifier represents.
+  //! @return A string containing name of the type if valid; an empty string otherwise.
+  ConstStringView ToString() const noexcept;
+
   //! @brief Swap this type identifier object with another one.
   //! @param t_other The type identifier object to swap with.
   void Swap(TypeId& t_other) noexcept;
@@ -70,16 +78,15 @@ public:
   constexpr bool operator>=(TypeId) const noexcept;
 
 private:
-  //! @brief Construct a type identifier from a pointer.
-  //! @param t_pId The pointer representing the type.
-  explicit constexpr TypeId(void const* t_pId) noexcept;
+  //! @brief Construct a type identifier from a handle.
+  //! @param t_pHandle The handle representing the type.
+  explicit constexpr TypeId(void const* t_pHandle) noexcept;
 
-  //! @brief Internal implementation of the method Of().
-  template<typename T>
-  static TypeId Of_() noexcept;
+  KM_TYPEID_API static void const* TypeNameToHandle(ConstStringView t_typeName);
+  KM_TYPEID_API static ConstStringView HandleToTypeName(void const* t_pHandle);
 
 private:
-  void const* m_pId;
+  void const* m_pHandle;
 };
 
 //! @brief Lightweight type identifier similar to TypeId that holds additional info about cvr-qualifiers.
