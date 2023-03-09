@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AutoVisualizer xmlns="http://schemas.microsoft.com/vstudio/debugger/natvis/2010">
+
+	<Type Name="km::TypeId">
+		<Intrinsic Name="IsValid" Expression="m_pHandle != nullptr" />
+		<DisplayString Condition="!IsValid()">&lt;Invalid Type&gt;</DisplayString>
+		<DisplayString Condition="IsValid()">{(char*)m_pHandle,s8b}</DisplayString>
+		<Expand HideRawView="true">
+			<Item Name="Handle" Condition="IsValid()">m_pHandle</Item>
+		</Expand>
+	</Type>
+
+	<Type Name="km::CvrTypeId">
+		<Intrinsic Name="IsValid" Expression="m_typeId.m_pHandle != nullptr" />
+		<DisplayString Condition="!IsValid()">&lt;Invalid Type&gt;</DisplayString>
+		<DisplayString Condition="IsValid() &amp;&amp; (m_cvrFlags.m_value == ECvrFlag::None)">{m_typeId}</DisplayString>
+		<DisplayString Condition="IsValid() &amp;&amp; (m_cvrFlags.m_value == ECvrFlag::Const)">{m_typeId} const</DisplayString>
+		<DisplayString Condition="IsValid() &amp;&amp; (m_cvrFlags.m_value == ECvrFlag::Volatile)">{m_typeId} volatile</DisplayString>
+		<DisplayString Condition="IsValid() &amp;&amp; (m_cvrFlags.m_value == (ECvrFlag::Const | ECvrFlag::Volatile))">{m_typeId} const volatile</DisplayString>
+		<DisplayString Condition="IsValid() &amp;&amp; (m_cvrFlags.m_value == ECvrFlag::Reference)">{m_typeId}&amp;</DisplayString>
+		<DisplayString Condition="IsValid() &amp;&amp; (m_cvrFlags.m_value == (ECvrFlag::Const | ECvrFlag::Reference))">{m_typeId} const&amp;</DisplayString>
+		<DisplayString Condition="IsValid() &amp;&amp; (m_cvrFlags.m_value == (ECvrFlag::Volatile | ECvrFlag::Reference))">{m_typeId} volatile&amp;</DisplayString>
+		<DisplayString Condition="IsValid() &amp;&amp; (m_cvrFlags.m_value == (ECvrFlag::Const | ECvrFlag::Volatile | ECvrFlag::Reference))">{m_typeId} const volatile&amp;</DisplayString>
+		<DisplayString Condition="IsValid() &amp;&amp; (m_cvrFlags.m_value == (ECvrFlag::Reference | ECvrFlag::RValueReference))">{m_typeId}&amp;&amp;</DisplayString>
+		<DisplayString Condition="IsValid() &amp;&amp; (m_cvrFlags.m_value == (ECvrFlag::Const | ECvrFlag::Reference | ECvrFlag::RValueReference))">{m_typeId} const&amp;&amp;</DisplayString>
+		<DisplayString Condition="IsValid() &amp;&amp; (m_cvrFlags.m_value == (ECvrFlag::Volatile | ECvrFlag::Reference | ECvrFlag::RValueReference))">{m_typeId} volatile&amp;&amp;</DisplayString>
+		<DisplayString Condition="IsValid() &amp;&amp; (m_cvrFlags.m_value == (ECvrFlag::Const | ECvrFlag::Volatile | ECvrFlag::Reference | ECvrFlag::RValueReference))">{m_typeId} const volatile&amp;&amp;</DisplayString>
+	</Type>
+
+</AutoVisualizer>

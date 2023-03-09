@@ -45,6 +45,12 @@ set(
 )
 list(TRANSFORM PRIVATE_SOURCES PREPEND "${PRIVATE_PREFIX}/")
 
+# Other sources.
+set(
+	OTHER_SOURCES
+	"KM.TypeId.natvis"
+)
+
 target_sources(
 	km_typeid
 	PUBLIC FILE_SET HEADERS
@@ -52,6 +58,7 @@ target_sources(
 		FILES ${PUBLIC_SOURCES}
 	PRIVATE
 		${PRIVATE_SOURCES}
+		${OTHER_SOURCES}
 )
 
 # Create IDE filters for source files, based on their path.
