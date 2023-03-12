@@ -106,7 +106,7 @@ inline ConstStringView TypeId::ToString() const noexcept
   return m_pHandle ? HandleToTypeName(m_pHandle) : ConstStringView{};
 }
 
-void TypeId::Swap(TypeId& t_other) noexcept
+inline void TypeId::Swap(TypeId& t_other) noexcept
 {
   using std::swap;
   swap(m_pHandle, t_other.m_pHandle);
@@ -284,7 +284,7 @@ constexpr bool CvrTypeId::IsCvConvertibleTo() const noexcept
   return IsCvConvertibleTo(Of<T>());
 }
 
-void CvrTypeId::Swap(CvrTypeId& t_other) noexcept
+inline void CvrTypeId::Swap(CvrTypeId& t_other) noexcept
 {
   using std::swap;
   swap(m_typeId, t_other.m_typeId);
@@ -336,12 +336,12 @@ constexpr bool CvrTypeId::operator>=(CvrTypeId t_other) const noexcept
   return !operator<(t_other);
 }
 
-void swap(TypeId& t_left, TypeId& t_right) noexcept
+inline void swap(TypeId& t_left, TypeId& t_right) noexcept
 {
 	t_left.Swap(t_right);
 }
 
-void swap(CvrTypeId& t_left, CvrTypeId& t_right) noexcept
+inline void swap(CvrTypeId& t_left, CvrTypeId& t_right) noexcept
 {
 	t_left.Swap(t_right);
 }
