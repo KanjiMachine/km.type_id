@@ -61,7 +61,11 @@ private:
   static constexpr auto kName = GetName();
 
 public:
-  inline static void const* s_pHandle = TypeId::TypeNameToHandle({ kName.data(), kName.size() });
+  static void const* GetHandle()
+  {
+    static void const* s_pHandle = TypeId::TypeNameToHandle({ kName.data(), kName.size() });
+    return s_pHandle;
+  }
 };
 
 constexpr TypeId::TypeId() noexcept :
@@ -87,7 +91,7 @@ constexpr TypeId TypeId::Invalid() noexcept
 template<typename T>
 TypeId TypeId::Of() noexcept
 {
-  return TypeId{ Info<std::remove_cv_t<std::remove_reference_t<T>>>::s_pHandle };
+  return TypeId{ Info<std::remove_cv_t<std::remove_reference_t<T>>>::GetHandle() };
 }
 
 constexpr bool TypeId::IsValid() const noexcept

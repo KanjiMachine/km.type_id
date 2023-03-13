@@ -17,12 +17,16 @@ namespace km
 {
 namespace detail_TypeId
 {
-static std::unordered_set<std::string> s_typeNames;
+static auto& GetTypeNamesMap()
+{
+	static std::unordered_set<std::string> s_typeNamesMap;
+	return s_typeNamesMap;
+}
 }
 
 void const* TypeId::TypeNameToHandle(ConstStringView t_typeName)
 {
-	auto [ it, inserted ] = detail_TypeId::s_typeNames.insert(toStdString(t_typeName));
+	auto [ it, inserted ] = detail_TypeId::GetTypeNamesMap().insert(toStdString(t_typeName));
 	return it->data();
 }
 
