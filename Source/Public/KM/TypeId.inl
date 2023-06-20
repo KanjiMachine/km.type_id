@@ -322,12 +322,12 @@ constexpr bool CvrTypeId::operator!=(CvrTypeId t_other) const noexcept
 
 constexpr bool CvrTypeId::operator<(CvrTypeId t_other) const noexcept
 {
-  return (m_typeId < t_other.m_typeId) || ((m_typeId == t_other.m_typeId) && (m_cvrFlags < t_other.m_cvrFlags));
+  return (m_typeId < t_other.m_typeId) || ((m_typeId == t_other.m_typeId) && (static_cast<int>(m_cvrFlags) < static_cast<int>(t_other.m_cvrFlags)));
 }
 
 constexpr bool CvrTypeId::operator<=(CvrTypeId t_other) const noexcept
 {
-  return (m_typeId < t_other.m_typeId) || ((m_typeId == t_other.m_typeId) && (m_cvrFlags <= t_other.m_cvrFlags));
+  return (m_typeId < t_other.m_typeId) || ((m_typeId == t_other.m_typeId) && (static_cast<int>(m_cvrFlags) <= static_cast<int>(t_other.m_cvrFlags)));
 }
 
 constexpr bool CvrTypeId::operator>(CvrTypeId t_other) const noexcept
