@@ -12,13 +12,13 @@ set_target_properties(
 	EXPORT_NAME "TypeId"
 )
 
-set(PUBLIC_PREFIX "Public/KM")
-set(PRIVATE_PREFIX "Private")
+set(PUBLIC_PREFIX "public/km")
+set(PRIVATE_PREFIX "private")
 target_include_directories(
 	km_typeid
 	INTERFACE
-		"$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Public>"
-		"$<INSTALL_INTERFACE:Public>"
+		"$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/public>"
+		"$<INSTALL_INTERFACE:public>"
 	PRIVATE
 		"${PUBLIC_PREFIX}"
 		"${PRIVATE_PREFIX}"
@@ -33,28 +33,28 @@ target_link_libraries(
 # Public sources.
 set(
 	PUBLIC_SOURCES
-	"TypeId.h"
-	"TypeId.inl"
+	"type_id.h"
+	"type_id.inl"
 )
 list(TRANSFORM PUBLIC_SOURCES PREPEND "${PUBLIC_PREFIX}/")
 
 # Private sources.
 set(
 	PRIVATE_SOURCES
-	"TypeId.cc"
+	"type_id.cc"
 )
 list(TRANSFORM PRIVATE_SOURCES PREPEND "${PRIVATE_PREFIX}/")
 
 # Other sources.
 set(
 	OTHER_SOURCES
-	"KM.TypeId.natvis"
+	"km.type_id.natvis"
 )
 
 target_sources(
 	km_typeid
 	PUBLIC FILE_SET HEADERS
-		BASE_DIRS "Public"
+		BASE_DIRS "public"
 		FILES ${PUBLIC_SOURCES}
 	PRIVATE
 		${PRIVATE_SOURCES}

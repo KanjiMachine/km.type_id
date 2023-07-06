@@ -1,10 +1,10 @@
 //!
-//! @file   KM/TypeId.cc
+//! @file   type_id.cc
 //! @author KanjiMachine
 //! @brief  Type identifier.
 //!
 
-#include "TypeId.h"
+#include "type_id.h"
 
 // KM.Common
 #include <KM/StringViewUtils.h>

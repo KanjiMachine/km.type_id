@@ -1,12 +1,12 @@
 //!
-//! @file   KM/TypeId.inl
+//! @file   km/type_id.inl
 //! @author KanjiMachine
 //! @brief  Type identifier.
 //!
 
 #pragma once
 
-#include "TypeId.h"
+#include "type_id.h"
 
 // KM.Common
 #include <KM/ConstexprUtils.h>

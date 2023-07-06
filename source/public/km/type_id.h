@@ -1,5 +1,5 @@
 //!
-//! @file   KM/TypeId.h
+//! @file   km/type_id.h
 //! @author KanjiMachine
 //! @brief  Type identifier.
 //!
@@ -258,4 +258,4 @@ struct std::hash<km::CvrTypeId>
   std::size_t operator()(km::CvrTypeId t_value) const { return t_value.GetHash(); }
 };
 
-#include "TypeId.inl"
+#include "type_id.inl"
