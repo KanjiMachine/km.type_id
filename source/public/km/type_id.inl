@@ -8,345 +8,348 @@
 
 #include "type_id.h"
 
-// KM.Common
-#include <KM/ConstexprUtils.h>
-#include <KM/Hash/Fnv1a.h>
-#include <KM/StringViewUtils.h>
-
 // C++
 #include <array>
 #include <cstddef>
 #include <type_traits>
 #include <utility>
 
+// km.common
+#include <km/constexpr_utils.h>
+#include <km/hash/fnv1a.h>
+#include <km/string_view_utils.h>
+
 namespace km
 {
-namespace detail_TypeId
+
+namespace detail_type_id
 {
-template<std::size_t ...KIndices>
-constexpr auto toCharArray(ConstStringView t_string, std::index_sequence<KIndices...>)
+
+template<std::size_t ...Indices>
+constexpr auto to_char_array(const_string_view t_string, std::index_sequence<Indices...>)
 {
-  return std::array{ t_string[KIndices]... };
+	return std::array{ t_string[Indices]... };
 }
+
 }
 
 template<typename T>
-struct TypeId::Info
+class type_id::info
 {
-private:
-  static constexpr auto GetName()
-  {
-    constexpr std::size_t kNameIndex = 0;
-    constexpr std::size_t kPrefixIndex = 1;
-    constexpr std::size_t kSuffixIndex = 2;
-    constexpr ConstStringView kStrings[3] = {
+	static constexpr auto get_name()
+	{
+		constexpr std::size_t name_index = 0;
+		constexpr std::size_t prefix_index = 1;
+		constexpr std::size_t suffix_index = 2;
+		constexpr const_string_view strings[3] = {
 #if defined _MSC_VER
-      toStringView(__FUNCSIG__),
-      toStringView("auto __cdecl km::TypeId::Info<"),
-      toStringView(">::GetName(void)")
+			to_string_view(__FUNCSIG__),
+			to_string_view("auto __cdecl km::type_id::info<"),
+			to_string_view(">::get_name(void)")
 #elif defined __GNUC__
-      toStringView(__PRETTY_FUNCTION__),
-      toStringView("static constexpr auto km::TypeId::Info<T>::GetName() [with T = "),
-      toStringView("]")
+			to_string_view(__PRETTY_FUNCTION__),
+			to_string_view("static constexpr auto km::type_id::info<T>::get_name() [with T = "),
+			to_string_view("]")
 #else
 #error "Compiler not supported."
 #endif
-    };
-    constexpr std::size_t kNameLength = kStrings[kNameIndex].GetLength();
-    constexpr std::size_t kPrefixLength = kStrings[kPrefixIndex].GetLength();
-    constexpr std::size_t kLength = kNameLength - kPrefixLength - kStrings[kSuffixIndex].GetLength();
-    return detail_TypeId::toCharArray(kStrings[kNameIndex].SubString(kPrefixLength, kLength), std::make_index_sequence<kLength>{});
-  }
+		};
+		constexpr std::size_t name_length = strings[name_index].get_length();
+		constexpr std::size_t prefix_length = strings[prefix_index].get_length();
+		constexpr std::size_t length = name_length - prefix_length - strings[suffix_index].get_length();
+		return detail_type_id::to_char_array(strings[name_index].substring(prefix_length, length), std::make_index_sequence<length>{});
+	}
 
-  static constexpr auto kName = GetName();
+	static constexpr auto name = get_name();
 
 public:
-  static void const* GetHandle()
-  {
-    static void const* s_pHandle = TypeId::TypeNameToHandle({ kName.data(), kName.size() });
-    return s_pHandle;
-  }
+	static void const* get_handle()
+	{
+		static void const* handle = type_id::type_name_to_handle({ name.data(), name.size() });
+		return handle;
+	}
 };
 
-constexpr TypeId::TypeId() noexcept :
-  m_pHandle{ nullptr }
+constexpr type_id::type_id() noexcept :
+	m_handle{ nullptr }
 {
 }
 
-constexpr TypeId::TypeId(void const* t_pHandle) noexcept :
-  m_pHandle{ t_pHandle }
+constexpr type_id::type_id(void const* t_handle) noexcept :
+	m_handle{ t_handle }
 {
 }
 
-constexpr TypeId::TypeId(TypeId&& t_other) noexcept :
-  m_pHandle{ km::exchange(t_other.m_pHandle, nullptr) }
+constexpr type_id::type_id(type_id&& t_other) noexcept :
+	m_handle{ km::exchange(t_other.m_handle, nullptr) }
 {
 }
 
-constexpr TypeId TypeId::Invalid() noexcept
+constexpr type_id type_id::invalid() noexcept
 {
-  return {};
-}
-
-template<typename T>
-TypeId TypeId::Of() noexcept
-{
-  return TypeId{ Info<std::remove_cv_t<std::remove_reference_t<T>>>::GetHandle() };
-}
-
-constexpr bool TypeId::IsValid() const noexcept
-{
-  return m_pHandle != nullptr;
+	return {};
 }
 
 template<typename T>
-bool TypeId::Is() const noexcept
+type_id type_id::of() noexcept
 {
-  return operator==(Of<T>());
+	return type_id{ info<std::remove_cv_t<std::remove_reference_t<T>>>::get_handle() };
 }
 
-inline ConstStringView TypeId::ToString() const noexcept
+constexpr bool type_id::is_valid() const noexcept
 {
-  return m_pHandle ? HandleToTypeName(m_pHandle) : ConstStringView{};
-}
-
-inline void TypeId::Swap(TypeId& t_other) noexcept
-{
-  using std::swap;
-  swap(m_pHandle, t_other.m_pHandle);
-}
-
-inline std::size_t TypeId::GetHash() const noexcept
-{
-  return hash::fnv1a<std::size_t>(hash::kObject, m_pHandle);
-}
-
-constexpr TypeId& TypeId::operator=(TypeId t_other) noexcept
-{
-  m_pHandle = t_other.m_pHandle;
-  return *this;
-}
-
-constexpr bool TypeId::operator==(TypeId t_other) const noexcept
-{
-  return m_pHandle == t_other.m_pHandle;
-}
-
-constexpr bool TypeId::operator!=(TypeId t_other) const noexcept
-{
-  return !operator==(t_other);
-}
-
-constexpr bool TypeId::operator<(TypeId t_other) const noexcept
-{
-  return m_pHandle < t_other.m_pHandle;
-}
-
-constexpr bool TypeId::operator<=(TypeId t_other) const noexcept
-{
-  return m_pHandle <= t_other.m_pHandle;
-}
-
-constexpr bool TypeId::operator>(TypeId t_other) const noexcept
-{
-  return !operator<=(t_other);
-}
-
-constexpr bool TypeId::operator>=(TypeId t_other) const noexcept
-{
-  return !operator<(t_other);
-}
-
-constexpr CvrTypeId::CvrTypeId() noexcept :
-  m_typeId{},
-  m_cvrFlags{ ECvrFlag::None }
-{
-}
-
-constexpr CvrTypeId::CvrTypeId(TypeId t_typeId, bool t_isConst, bool t_isVolatile, bool t_isReference, bool t_isRValueReference) noexcept :
-  m_typeId{ t_typeId },
-  m_cvrFlags{ t_typeId.IsValid() ? ((ECvrFlag::Const * t_isConst) | (ECvrFlag::Volatile * t_isVolatile) | (ECvrFlag::Reference * t_isReference) | (ECvrFlag::RValueReference * (t_isReference && t_isRValueReference))) : ECvrFlag::None }
-{
-}
-
-constexpr CvrTypeId::CvrTypeId(TypeId t_typeId, CvrFlags t_cvrFlags) noexcept :
-  m_typeId{ t_typeId },
-  m_cvrFlags{ t_typeId.IsValid() ? t_cvrFlags : ECvrFlag::None }
-{
-}
-
-constexpr CvrTypeId CvrTypeId::Invalid() noexcept
-{
-  return {};
+	return m_handle != nullptr;
 }
 
 template<typename T>
-CvrTypeId CvrTypeId::Of() noexcept
+bool type_id::is() const noexcept
 {
-  using NoRefT = std::remove_reference_t<T>;
-  return { TypeId::Of<T>(), std::is_const_v<NoRefT>, std::is_volatile_v<NoRefT>, std::is_reference_v<T>, std::is_rvalue_reference_v<T> };
+	return operator==(of<T>());
 }
 
-constexpr bool CvrTypeId::IsValid() const noexcept
+inline const_string_view type_id::to_string() const noexcept
 {
-  return m_typeId.IsValid();
+	return m_handle ? handle_to_type_name(m_handle) : const_string_view{};
 }
 
-template<typename T>
-bool CvrTypeId::Is() const noexcept
+inline void type_id::swap(type_id& t_other) noexcept
 {
-  return operator==(Of<T>());
+	using std::swap;
+	swap(m_handle, t_other.m_handle);
 }
 
-constexpr TypeId CvrTypeId::GetUnqualifiedTypeId() const noexcept
+inline std::size_t type_id::get_hash() const noexcept
 {
-  return m_typeId;
+	return hash::compute_fnv1a<std::size_t>(hash::object, m_handle);
 }
 
-constexpr bool CvrTypeId::IsPure() const noexcept
+constexpr type_id& type_id::operator=(type_id t_other) noexcept
 {
-  // Invalid CvrTypeId is not considered pure.
-  return m_typeId.IsValid() && (m_cvrFlags == ECvrFlag::None);
+	m_handle = t_other.m_handle;
+	return *this;
 }
 
-constexpr bool CvrTypeId::IsConst() const noexcept
+constexpr bool type_id::operator==(type_id t_other) const noexcept
 {
-  // m_typeId is always valid in this case.
-  return m_cvrFlags.HasAll(ECvrFlag::Const);
+	return m_handle == t_other.m_handle;
 }
 
-constexpr bool CvrTypeId::IsVolatile() const noexcept
+constexpr bool type_id::operator!=(type_id t_other) const noexcept
 {
-  // m_typeId is always valid in this case.
-  return m_cvrFlags.HasAll(ECvrFlag::Volatile);
+	return !operator==(t_other);
 }
 
-constexpr bool CvrTypeId::IsReference() const noexcept
+constexpr bool type_id::operator<(type_id t_other) const noexcept
 {
-  // m_typeId is always valid in this case.
-  return m_cvrFlags.HasAll(ECvrFlag::Reference);
+	return m_handle < t_other.m_handle;
 }
 
-constexpr bool CvrTypeId::IsLValueReference() const noexcept
+constexpr bool type_id::operator<=(type_id t_other) const noexcept
 {
-  // m_typeId is always valid in this case.
-  return (m_cvrFlags & (ECvrFlag::Reference | ECvrFlag::RValueReference)) == ECvrFlag::Reference;
+	return m_handle <= t_other.m_handle;
 }
 
-constexpr bool CvrTypeId::IsRValueReference() const noexcept
+constexpr bool type_id::operator>(type_id t_other) const noexcept
 {
-  // m_typeId is always valid in this case.
-  return m_cvrFlags.HasAll(ECvrFlag::Reference | ECvrFlag::RValueReference);
+	return !operator<=(t_other);
 }
 
-constexpr CvrTypeId CvrTypeId::WithConst() const noexcept
+constexpr bool type_id::operator>=(type_id t_other) const noexcept
 {
-  return { m_typeId, m_cvrFlags | ECvrFlag::Const };
+	return !operator<(t_other);
 }
 
-constexpr CvrTypeId CvrTypeId::WithoutConst() const noexcept
+constexpr cvr_type_id::cvr_type_id() noexcept :
+	m_type_id{},
+	m_cvr_flags{ cvr_flag::no_flag }
 {
-  return { m_typeId, m_cvrFlags & ~ECvrFlag::Const };
 }
 
-constexpr CvrTypeId CvrTypeId::WithVolatile() const noexcept
+constexpr cvr_type_id::cvr_type_id(type_id t_type_id, bool t_is_const, bool t_is_volatile, bool t_is_reference, bool t_is_rvalue_reference) noexcept :
+	m_type_id{ t_type_id },
+	m_cvr_flags{ t_type_id.is_valid() ? ((cvr_flag::const_flag * t_is_const) | (cvr_flag::volatile_flag * t_is_volatile) | (cvr_flag::reference_flag * t_is_reference) | (cvr_flag::rvalue_reference_flag * (t_is_reference && t_is_rvalue_reference))) : cvr_flag::no_flag }
 {
-  return { m_typeId, m_cvrFlags | ECvrFlag::Volatile };
 }
 
-constexpr CvrTypeId CvrTypeId::WithoutVolatile() const noexcept
+constexpr cvr_type_id::cvr_type_id(type_id t_type_id, cvr_flags t_cvr_flags) noexcept :
+	m_type_id{ t_type_id },
+	m_cvr_flags{ t_type_id.is_valid() ? t_cvr_flags : cvr_flag::no_flag }
 {
-  return { m_typeId, m_cvrFlags & ~ECvrFlag::Volatile };
 }
 
-constexpr CvrTypeId CvrTypeId::WithLValueReference() const noexcept
+constexpr cvr_type_id cvr_type_id::invalid() noexcept
 {
-  return { m_typeId, (m_cvrFlags | ECvrFlag::Reference) & ~ECvrFlag::RValueReference };
-}
-
-constexpr CvrTypeId CvrTypeId::WithRValueReference() const noexcept
-{
-  return { m_typeId, m_cvrFlags | (ECvrFlag::Reference | ECvrFlag::RValueReference) };
-}
-
-constexpr CvrTypeId CvrTypeId::WithoutReference() const noexcept
-{
-  return { m_typeId, m_cvrFlags & ~(ECvrFlag::Reference | ECvrFlag::RValueReference) };
-}
-
-constexpr bool CvrTypeId::IsCvConvertibleTo(CvrTypeId t_targetTypeId) const noexcept
-{
-  return
-    (m_typeId == t_targetTypeId.m_typeId) &&
-    (!(m_cvrFlags & ECvrFlag::Const) || (t_targetTypeId.m_cvrFlags & ECvrFlag::Const)) &&
-    (!(m_cvrFlags & ECvrFlag::Volatile) || (t_targetTypeId.m_cvrFlags & ECvrFlag::Volatile));
+	return {};
 }
 
 template<typename T>
-constexpr bool CvrTypeId::IsCvConvertibleTo() const noexcept
+cvr_type_id cvr_type_id::of() noexcept
 {
-  return IsCvConvertibleTo(Of<T>());
+	using without_reference_t = std::remove_reference_t<T>;
+	return { type_id::of<T>(), std::is_const_v<without_reference_t>, std::is_volatile_v<without_reference_t>, std::is_reference_v<T>, std::is_rvalue_reference_v<T> };
 }
 
-inline void CvrTypeId::Swap(CvrTypeId& t_other) noexcept
+constexpr bool cvr_type_id::is_valid() const noexcept
 {
-  using std::swap;
-  swap(m_typeId, t_other.m_typeId);
-  swap(m_cvrFlags, t_other.m_cvrFlags);
+	return m_type_id.is_valid();
 }
 
-inline std::size_t CvrTypeId::GetHash() const noexcept
+template<typename T>
+bool cvr_type_id::is() const noexcept
 {
-  return hash::Fnv1a<std::size_t>{}
-    .Process(hash::kObject, m_typeId.m_pHandle)
-    .Process(hash::kObject, ECvrFlag(m_cvrFlags))
-    .Finalize();
+	return operator==(of<T>());
 }
 
-constexpr CvrTypeId& CvrTypeId::operator=(CvrTypeId t_other) noexcept
+constexpr type_id cvr_type_id::get_unqualified_type_id() const noexcept
 {
-  m_typeId = t_other.m_typeId;
-  m_cvrFlags = t_other.m_cvrFlags;
-  return *this;
+	return m_type_id;
 }
 
-constexpr bool CvrTypeId::operator==(CvrTypeId t_other) const noexcept
+constexpr bool cvr_type_id::is_pure() const noexcept
 {
-  return (m_typeId == t_other.m_typeId) && (m_cvrFlags == t_other.m_cvrFlags);
+	// invalid cvr_type_id is not considered pure.
+	return m_type_id.is_valid() && (m_cvr_flags == cvr_flag::no_flag);
 }
 
-constexpr bool CvrTypeId::operator!=(CvrTypeId t_other) const noexcept
+constexpr bool cvr_type_id::is_const() const noexcept
 {
-  return !operator==(t_other);
+	// m_type_id is always valid in this case.
+	return m_cvr_flags.has_all(cvr_flag::const_flag);
 }
 
-constexpr bool CvrTypeId::operator<(CvrTypeId t_other) const noexcept
+constexpr bool cvr_type_id::is_volatile() const noexcept
 {
-  return (m_typeId < t_other.m_typeId) || ((m_typeId == t_other.m_typeId) && (static_cast<int>(m_cvrFlags) < static_cast<int>(t_other.m_cvrFlags)));
+	// m_type_id is always valid in this case.
+	return m_cvr_flags.has_all(cvr_flag::volatile_flag);
 }
 
-constexpr bool CvrTypeId::operator<=(CvrTypeId t_other) const noexcept
+constexpr bool cvr_type_id::is_reference() const noexcept
 {
-  return (m_typeId < t_other.m_typeId) || ((m_typeId == t_other.m_typeId) && (static_cast<int>(m_cvrFlags) <= static_cast<int>(t_other.m_cvrFlags)));
+	// m_type_id is always valid in this case.
+	return m_cvr_flags.has_all(cvr_flag::reference_flag);
 }
 
-constexpr bool CvrTypeId::operator>(CvrTypeId t_other) const noexcept
+constexpr bool cvr_type_id::is_lvalue_reference() const noexcept
 {
-  return !operator<=(t_other);
+	// m_type_id is always valid in this case.
+	return (m_cvr_flags & (cvr_flag::reference_flag | cvr_flag::rvalue_reference_flag)) == cvr_flag::reference_flag;
 }
 
-constexpr bool CvrTypeId::operator>=(CvrTypeId t_other) const noexcept
+constexpr bool cvr_type_id::is_rvalue_reference() const noexcept
 {
-  return !operator<(t_other);
+	// m_type_id is always valid in this case.
+	return m_cvr_flags.has_all(cvr_flag::reference_flag | cvr_flag::rvalue_reference_flag);
 }
 
-inline void swap(TypeId& t_left, TypeId& t_right) noexcept
+constexpr cvr_type_id cvr_type_id::with_const() const noexcept
 {
-	t_left.Swap(t_right);
+	return { m_type_id, m_cvr_flags | cvr_flag::const_flag };
 }
 
-inline void swap(CvrTypeId& t_left, CvrTypeId& t_right) noexcept
+constexpr cvr_type_id cvr_type_id::without_const() const noexcept
 {
-	t_left.Swap(t_right);
+	return { m_type_id, m_cvr_flags & ~cvr_flag::const_flag };
 }
+
+constexpr cvr_type_id cvr_type_id::with_volatile() const noexcept
+{
+	return { m_type_id, m_cvr_flags | cvr_flag::volatile_flag };
+}
+
+constexpr cvr_type_id cvr_type_id::without_volatile() const noexcept
+{
+	return { m_type_id, m_cvr_flags & ~cvr_flag::volatile_flag };
+}
+
+constexpr cvr_type_id cvr_type_id::with_lvalue_reference() const noexcept
+{
+	return { m_type_id, (m_cvr_flags | cvr_flag::reference_flag) & ~cvr_flag::rvalue_reference_flag };
+}
+
+constexpr cvr_type_id cvr_type_id::with_rvalue_reference() const noexcept
+{
+	return { m_type_id, m_cvr_flags | (cvr_flag::reference_flag | cvr_flag::rvalue_reference_flag) };
+}
+
+constexpr cvr_type_id cvr_type_id::without_reference() const noexcept
+{
+	return { m_type_id, m_cvr_flags & ~(cvr_flag::reference_flag | cvr_flag::rvalue_reference_flag) };
+}
+
+constexpr bool cvr_type_id::is_cv_convertible_to(cvr_type_id t_target_type_id) const noexcept
+{
+	return
+		(m_type_id == t_target_type_id.m_type_id) &&
+		(!(m_cvr_flags & cvr_flag::const_flag) || (t_target_type_id.m_cvr_flags & cvr_flag::const_flag)) &&
+		(!(m_cvr_flags & cvr_flag::volatile_flag) || (t_target_type_id.m_cvr_flags & cvr_flag::volatile_flag));
+}
+
+template<typename T>
+constexpr bool cvr_type_id::is_cv_convertible_to() const noexcept
+{
+	return is_cv_convertible_to(of<T>());
+}
+
+inline void cvr_type_id::swap(cvr_type_id& t_other) noexcept
+{
+	using std::swap;
+	swap(m_type_id, t_other.m_type_id);
+	swap(m_cvr_flags, t_other.m_cvr_flags);
+}
+
+inline std::size_t cvr_type_id::get_hash() const noexcept
+{
+	return hash::fnv1a<std::size_t>{}
+		.process(hash::object, m_type_id.m_handle)
+		.process(hash::object, cvr_flag(m_cvr_flags))
+		.finalize();
+}
+
+constexpr cvr_type_id& cvr_type_id::operator=(cvr_type_id t_other) noexcept
+{
+	m_type_id = t_other.m_type_id;
+	m_cvr_flags = t_other.m_cvr_flags;
+	return *this;
+}
+
+constexpr bool cvr_type_id::operator==(cvr_type_id t_other) const noexcept
+{
+	return (m_type_id == t_other.m_type_id) && (m_cvr_flags == t_other.m_cvr_flags);
+}
+
+constexpr bool cvr_type_id::operator!=(cvr_type_id t_other) const noexcept
+{
+	return !operator==(t_other);
+}
+
+constexpr bool cvr_type_id::operator<(cvr_type_id t_other) const noexcept
+{
+	return (m_type_id < t_other.m_type_id) || ((m_type_id == t_other.m_type_id) && (static_cast<int>(m_cvr_flags) < static_cast<int>(t_other.m_cvr_flags)));
+}
+
+constexpr bool cvr_type_id::operator<=(cvr_type_id t_other) const noexcept
+{
+	return (m_type_id < t_other.m_type_id) || ((m_type_id == t_other.m_type_id) && (static_cast<int>(m_cvr_flags) <= static_cast<int>(t_other.m_cvr_flags)));
+}
+
+constexpr bool cvr_type_id::operator>(cvr_type_id t_other) const noexcept
+{
+	return !operator<=(t_other);
+}
+
+constexpr bool cvr_type_id::operator>=(cvr_type_id t_other) const noexcept
+{
+	return !operator<(t_other);
+}
+
+inline void swap(type_id& t_left, type_id& t_right) noexcept
+{
+	t_left.swap(t_right);
+}
+
+inline void swap(cvr_type_id& t_left, cvr_type_id& t_right) noexcept
+{
+	t_left.swap(t_right);
+}
+
 }

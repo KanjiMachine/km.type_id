@@ -1,21 +1,21 @@
-find_package(KM.Common REQUIRED)
+find_package(km.common REQUIRED)
 
-add_library(km_typeid)
+add_library(km_type_id)
 
-km_define_api_macro(km_typeid KM_TYPEID_API)
+km_define_api_macro(km_type_id KM_TYPE_ID_API)
 
 set_target_properties(
-	km_typeid PROPERTIES
-	PROJECT_LABEL "TypeId"
-	FOLDER "KM"
-	OUTPUT_NAME "KM.TypeId"
-	EXPORT_NAME "TypeId"
+	km_type_id PROPERTIES
+	PROJECT_LABEL "type_id"
+	FOLDER "km"
+	OUTPUT_NAME "km.type_id"
+	EXPORT_NAME "type_id"
 )
 
 set(PUBLIC_PREFIX "public/km")
 set(PRIVATE_PREFIX "private")
 target_include_directories(
-	km_typeid
+	km_type_id
 	INTERFACE
 		"$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/public>"
 		"$<INSTALL_INTERFACE:public>"
@@ -25,9 +25,9 @@ target_include_directories(
 )
 
 target_link_libraries(
-	km_typeid
+	km_type_id
 	PUBLIC
-		KM::Common
+		km::common
 )
 
 # Public sources.
@@ -52,7 +52,7 @@ set(
 )
 
 target_sources(
-	km_typeid
+	km_type_id
 	PUBLIC FILE_SET HEADERS
 		BASE_DIRS "public"
 		FILES ${PUBLIC_SOURCES}
@@ -73,9 +73,9 @@ source_group(
 	FILES ${PRIVATE_SOURCES}
 )
 
-km_install_target(km_typeid)
+km_install_target(km_type_id)
 
 add_dependencies(
-	km_typeid
+	km_type_id
 	km_cmake
 )
