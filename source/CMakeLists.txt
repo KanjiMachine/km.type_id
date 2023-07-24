@@ -9,7 +9,6 @@ set_target_properties(
 	PROJECT_LABEL "type_id"
 	FOLDER "km"
 	OUTPUT_NAME "km.type_id"
-	EXPORT_NAME "type_id"
 )
 
 set(PUBLIC_PREFIX "public/km")
@@ -18,7 +17,7 @@ target_include_directories(
 	km_type_id
 	INTERFACE
 		"$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/public>"
-		"$<INSTALL_INTERFACE:public>"
+		"$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
 	PRIVATE
 		"${PUBLIC_PREFIX}"
 		"${PRIVATE_PREFIX}"
@@ -73,9 +72,12 @@ source_group(
 	FILES ${PRIVATE_SOURCES}
 )
 
-km_install_target(km_type_id)
-
 add_dependencies(
 	km_type_id
 	km_cmake
+)
+
+km_install_target(
+	km_type_id
+	EXPORT_NAME km::type_id
 )
