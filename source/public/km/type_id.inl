@@ -16,7 +16,6 @@
 
 // km.common
 #include <km/constexpr_utils.h>
-#include <km/hash/fnv1a.h>
 #include <km/string_view_utils.h>
 
 namespace km
@@ -118,9 +117,10 @@ inline void type_id::swap(type_id& t_other) noexcept
 	swap(m_handle, t_other.m_handle);
 }
 
-inline std::size_t type_id::get_hash() const noexcept
+template<typename Hash, typename>
+void type_id::hash(Hash& t_hash) const noexcept
 {
-	return hash::compute_fnv1a<std::size_t>(hash::object, m_handle);
+	hashing::process(t_hash, hashing::object, m_handle);
 }
 
 constexpr type_id& type_id::operator=(type_id t_other) noexcept
@@ -297,12 +297,11 @@ inline void cvr_type_id::swap(cvr_type_id& t_other) noexcept
 	swap(m_cvr_flags, t_other.m_cvr_flags);
 }
 
-inline std::size_t cvr_type_id::get_hash() const noexcept
+template<typename Hash, typename>
+void cvr_type_id::hash(Hash& t_hash) const noexcept
 {
-	return hash::fnv1a<std::size_t>{}
-		.process(hash::object, m_type_id.m_handle)
-		.process(hash::object, cvr_flag(m_cvr_flags))
-		.finalize();
+	hashing::process(t_hash, hashing::object, m_type_id);
+	hashing::process(t_hash, hashing::object, m_cvr_flags);
 }
 
 constexpr cvr_type_id& cvr_type_id::operator=(cvr_type_id t_other) noexcept

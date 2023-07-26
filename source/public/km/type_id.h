@@ -11,6 +11,8 @@
 
 // km.common
 #include <km/bit_mask.h>
+#include <km/hashing/fnv1a.h>
+#include <km/hashing/functions.h>
 #include <km/string_view.h>
 
 namespace km
@@ -29,8 +31,6 @@ namespace km
 //! @see cvr_type_id
 class type_id
 {
-	friend class cvr_type_id;
-
 	template<typename T>
 	class info;
 
@@ -70,8 +70,9 @@ public:
 	void swap(type_id& t_other) noexcept;
 
 	//! @brief Compute the hash for this type identifier object.
-	//! @return The hash for this type identifier object.
-	std::size_t get_hash() const noexcept;
+	//! @param t_hash The hash object to use.
+	template<typename Hash, typename = std::enable_if_t<hashing::traits::is_hash_v<Hash>>>
+	void hash(Hash& t_hash) const noexcept;
 
 	constexpr type_id& operator=(type_id) noexcept;
 	constexpr bool operator==(type_id) const noexcept;
@@ -215,8 +216,9 @@ public:
 	void swap(cvr_type_id& t_other) noexcept;
 
 	//! @brief Compute the hash for this type identifier object.
-	//! @return The hash for this type identifier object.
-	std::size_t get_hash() const noexcept;
+	//! @param t_hash The hash object to use.
+	template<typename Hash, typename = std::enable_if_t<hashing::traits::is_hash_v<Hash>>>
+	void hash(Hash & t_hash) const noexcept;
 
 	constexpr cvr_type_id& operator=(cvr_type_id) noexcept;
 	constexpr bool operator==(cvr_type_id) const noexcept;
@@ -249,18 +251,12 @@ void swap(cvr_type_id& t_left, cvr_type_id& t_right) noexcept;
 
 }
 
-//! Specialization of std::hash for km::type_id.
+// The specialization of std::hash for km::type_id is based on FNV-1a.
 template<>
-struct std::hash<km::type_id>
-{
-	std::size_t operator()(km::type_id t_value) const { return t_value.get_hash(); }
-};
+struct std::hash<km::type_id> : km::hasher<km::type_id, km::hashing::fnv1a<std::size_t>> {};
 
-//! Specialization of std::hash for km::cvr_type_id.
+// The specialization of std::hash for km::cvr_type_id is based on FNV-1a.
 template<>
-struct std::hash<km::cvr_type_id>
-{
-	std::size_t operator()(km::cvr_type_id t_value) const { return t_value.get_hash(); }
-};
+struct std::hash<km::cvr_type_id> : km::hasher<km::cvr_type_id, km::hashing::fnv1a<std::size_t>> {};
 
 #include "type_id.inl"
