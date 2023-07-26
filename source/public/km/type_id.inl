@@ -108,7 +108,7 @@ bool type_id::is() const noexcept
 
 inline const_string_view type_id::to_string() const noexcept
 {
-	return m_handle ? handle_to_type_name(m_handle) : const_string_view{};
+	return handle_to_type_name(m_handle);
 }
 
 inline void type_id::swap(type_id& t_other) noexcept
