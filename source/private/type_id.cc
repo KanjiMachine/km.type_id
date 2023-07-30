@@ -7,6 +7,8 @@
 #include "type_id.h"
 
 // C++
+#include <cstring>
+#include <memory>
 #include <string>
 #include <unordered_set>
 
@@ -34,7 +36,7 @@ public:
 		m_name.reset(new char[length + 1]);
 		if (length > 0)
 		{
-			::memcpy(m_name.get(), t_name.get_data(), length);
+			std::memcpy(m_name.get(), t_name.get_data(), length);
 			m_hash = hashing::compute<hashing::fnv1a<std::size_t>>({ reinterpret_cast<std::byte const*>(m_name.get()), length });
 		}
 		m_name[length] = '\0';
