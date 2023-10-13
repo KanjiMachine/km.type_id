@@ -15,8 +15,11 @@
 #include <utility>
 
 // km.common
+#include <km/class_utils.h>
 #include <km/constexpr_utils.h>
+#include <km/platform.h>
 #include <km/string_view_utils.h>
+#include <km/traits.h>
 
 namespace km
 {
@@ -33,7 +36,7 @@ constexpr auto to_char_array(const_string_view t_string, std::index_sequence<Ind
 }
 
 template<typename T>
-class type_id::info
+class type_id::info : namespace_class
 {
 	static constexpr auto get_name()
 	{
@@ -41,11 +44,11 @@ class type_id::info
 		constexpr std::size_t prefix_index = 1;
 		constexpr std::size_t suffix_index = 2;
 		constexpr const_string_view strings[3] = {
-#if defined _MSC_VER
+#if KM_COMPILER_MSVC
 			to_string_view(__FUNCSIG__),
 			to_string_view("auto __cdecl km::type_id::info<"),
 			to_string_view(">::get_name(void)")
-#elif defined __GNUC__
+#elif KM_COMPILER_GNU
 			to_string_view(__PRETTY_FUNCTION__),
 			to_string_view("static constexpr auto km::type_id::info<T>::get_name() [with T = "),
 			to_string_view("]")
@@ -92,7 +95,7 @@ constexpr type_id type_id::invalid() noexcept
 template<typename T>
 type_id type_id::of() noexcept
 {
-	return type_id{ info<std::remove_cv_t<std::remove_reference_t<T>>>::get_handle() };
+	return type_id{ info<traits::remove_cvref_t<T>>::get_handle() };
 }
 
 constexpr bool type_id::is_valid() const noexcept
