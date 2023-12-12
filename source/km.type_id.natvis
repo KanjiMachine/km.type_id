@@ -3,8 +3,10 @@
 
 	<Type Name="km::type_id">
 		<Intrinsic Name="is_valid" Expression="m_handle != nullptr" />
-		<DisplayString Condition="!is_valid()">&lt;Invalid Type&gt;</DisplayString>
-		<DisplayString Condition="is_valid()">{(char*)m_handle,s8b}</DisplayString>
+		<Intrinsic Name="get_string" Expression="*(km.type_id-d.dll!km::hashed_string*)m_handle" Optional="true" />
+		<Intrinsic Name="get_string" Expression="*(km.type_id.dll!km::hashed_string*)m_handle" Optional="true" />
+		<DisplayString Condition="!is_valid()">&lt;invalid&gt;</DisplayString>
+		<DisplayString Condition="is_valid()">{get_string().m_data,[get_string().m_size]s8b}</DisplayString>
 		<Expand HideRawView="true">
 			<Item Name="Handle" Condition="is_valid()">m_handle</Item>
 		</Expand>
@@ -12,7 +14,7 @@
 
 	<Type Name="km::cvr_type_id">
 		<Intrinsic Name="is_valid" Expression="m_type_id.m_handle != nullptr" />
-		<DisplayString Condition="!is_valid()">&lt;Invalid Type&gt;</DisplayString>
+		<DisplayString Condition="!is_valid()">&lt;invalid&gt;</DisplayString>
 		<DisplayString Condition="is_valid() &amp;&amp; (m_cvr_flags.m_value == cvr_flag::no_flag)">{m_type_id}</DisplayString>
 		<DisplayString Condition="is_valid() &amp;&amp; (m_cvr_flags.m_value == cvr_flag::const_flag)">{m_type_id} const</DisplayString>
 		<DisplayString Condition="is_valid() &amp;&amp; (m_cvr_flags.m_value == cvr_flag::volatile_flag)">{m_type_id} volatile</DisplayString>
