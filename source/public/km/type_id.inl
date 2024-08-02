@@ -1,7 +1,7 @@
 //!
-//! @file   km/type_id.inl
-//! @author KanjiMachine
-//! @brief  Type identifier.
+//! \file   km/type_id.inl
+//! \author KanjiMachine
+//! \brief  Type identifier.
 //!
 
 #pragma once
@@ -120,7 +120,7 @@ inline void type_id::swap(type_id& t_other) noexcept
 	swap(m_handle, t_other.m_handle);
 }
 
-template<typename Hash, typename>
+template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>*>
 void type_id::hash(Hash& t_hash) const noexcept
 {
 	hashing::process(t_hash, hashing::object, m_handle);
@@ -300,7 +300,7 @@ inline void cvr_type_id::swap(cvr_type_id& t_other) noexcept
 	swap(m_cvr_flags, t_other.m_cvr_flags);
 }
 
-template<typename Hash, typename>
+template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>*>
 void cvr_type_id::hash(Hash& t_hash) const noexcept
 {
 	hashing::process(t_hash, hashing::object, m_type_id);

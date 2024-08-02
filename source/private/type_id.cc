@@ -1,7 +1,7 @@
 //!
-//! @file   type_id.cc
-//! @author KanjiMachine
-//! @brief  Type identifier.
+//! \file   type_id.cc
+//! \author KanjiMachine
+//! \brief  Type identifier.
 //!
 
 #include "type_id.h"
