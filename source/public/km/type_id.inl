@@ -95,7 +95,7 @@ constexpr type_id type_id::invalid() noexcept
 template<typename T>
 type_id type_id::of() noexcept
 {
-	return type_id{ info<traits::remove_cvref_t<T>>::get_handle() };
+	return type_id{ info<remove_cvref_t<T>>::get_handle() };
 }
 
 constexpr bool type_id::is_valid() const noexcept
@@ -120,7 +120,7 @@ inline void type_id::swap(type_id& t_other) noexcept
 	swap(m_handle, t_other.m_handle);
 }
 
-template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>*>
+template<typename Hash, std::enable_if_t<hashing::is_hash_v<Hash>>*>
 void type_id::hash(Hash& t_hash) const noexcept
 {
 	hashing::process(t_hash, hashing::object, m_handle);
@@ -300,7 +300,7 @@ inline void cvr_type_id::swap(cvr_type_id& t_other) noexcept
 	swap(m_cvr_flags, t_other.m_cvr_flags);
 }
 
-template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>*>
+template<typename Hash, std::enable_if_t<hashing::is_hash_v<Hash>>*>
 void cvr_type_id::hash(Hash& t_hash) const noexcept
 {
 	hashing::process(t_hash, hashing::object, m_type_id);

@@ -71,7 +71,7 @@ public:
 
 	//! \brief Compute the hash for this type identifier object.
 	//! \param t_hash The hash object to use.
-	template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>* = nullptr>
+	template<typename Hash, std::enable_if_t<hashing::is_hash_v<Hash>>* = nullptr>
 	void hash(Hash& t_hash) const noexcept;
 
 	constexpr type_id& operator=(type_id) noexcept;
@@ -217,7 +217,7 @@ public:
 
 	//! \brief Compute the hash for this type identifier object.
 	//! \param t_hash The hash object to use.
-	template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>* = nullptr>
+	template<typename Hash, std::enable_if_t<hashing::is_hash_v<Hash>>* = nullptr>
 	void hash(Hash & t_hash) const noexcept;
 
 	constexpr cvr_type_id& operator=(cvr_type_id) noexcept;
